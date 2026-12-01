@@ -1,0 +1,19 @@
+{
+  "name": "redes-simulador",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Simulador visual e didático de redes de computadores: TCP, UDP e o protocolo do Trabalho 1.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

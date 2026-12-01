@@ -72,10 +72,16 @@ a `LISTEN` ao fim da conexão.
 
 Um datagrama por mensagem, checksum com pseudo-cabeçalho, descarte silencioso se corrompido.
 
-### Trabalho 1 (`trabalho1.ts`)
+### Protocolo personalizado (`customSpec.ts` e `custom.ts`)
 
-Quadro `marca | tamanho | seq(4) | tipo(4) | dados | paridade`, pare-e-espere com ACK/NACK e
-comandos. Foi acrescentado um timeout (o original não tinha).
+`customSpec.ts` define a especificação (`ProtocolSpec`: lista de campos com tipo e bits, máximo de dados
+por quadro e se há confirmação), a validação didática (`validateSpec`, que devolve erros e avisos com
+explicação) e a codificação real em bits (`encodeFrame` / `decodeFrame`). O modelo `Trabalho 1 (original)`
+reproduz o protocolo do projeto em C.
+
+`custom.ts` usa a especificação para enviar e receber. A corrupção troca um bit de verdade nos bytes
+do quadro, e o receptor decodifica o que chegou: por isso a falta de verificação, de sequência ou de
+tamanho tem consequências visíveis na simulação.
 
 ## Interface (`ui/`)
 

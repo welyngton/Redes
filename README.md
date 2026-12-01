@@ -1,4 +1,4 @@
-# ⇄ Simulador de Redes — TCP, UDP e o Trabalho 1
+# Simulador de Redes: TCP, UDP e protocolo personalizado
 
 Simulador **visual e didático** para o ensino de redes de computadores. Dois computadores virtuais
 conversam pela rede e você vê **cada pacote** descendo as camadas do remetente (encapsulamento),
@@ -10,7 +10,7 @@ Escolha o protocolo:
 |---|---|
 | **TCP/IP** | Handshake de três vias (SYN → SYN-ACK → ACK), números de sequência e de confirmação, segmentação (MSS), janela deslizante, ACK cumulativo, buffer de fora de ordem, retransmissão por timeout (com recuo exponencial), retransmissão rápida (3 ACKs duplicados), checksum e encerramento com FIN/TIME_WAIT. |
 | **UDP/IP** | Envio sem conexão e sem confirmação: um datagrama por mensagem, "dispara e esquece". Perdeu? A mensagem some e ninguém fica sabendo. |
-| **Trabalho 1** | O protocolo de enlace do projeto original em C (raw socket): quadros com marca, sequência de 4 bits, tipo e paridade XOR, pare-e-espere com ACK/NACK e comandos remotos (`ls`, `cd`) e locais (`lls`, `lcd`). |
+| **Protocolo personalizado** | Você monta o formato do quadro de um protocolo de enlace (raw socket) no **construtor de protocolo**: marca, endereços, tamanho, sequência, tipo, dados, verificação (XOR ou soma) e campos reservados, com tamanhos em bits. A validação explica cada erro e cada consequência (ex.: sem sequência, dados duplicados; sem verificação, erros passam). O modelo pronto **Trabalho 1 (original)** reproduz o protocolo do projeto em C: marca 99, sequência e tipo de 4 bits, paridade XOR, pare-e-espere com ACK/NACK e comandos `ls`, `cd`, `lls`, `lcd`. |
 
 ## Recursos didáticos
 
@@ -24,9 +24,10 @@ Escolha o protocolo:
 - **Variáveis internas** — SND.UNA, SND.NXT, RCV.NXT, janela, buffer, temporizador de retransmissão…
 - **Controle da rede** — perda (%), variação de atraso (jitter, que reordena pacotes), atraso do cabo,
   botões **"Perder próximo pacote"** e **"Corromper próximo"**.
-- **Controle do tempo** — pausar (barra de espaço), modo **passo a passo** (pausa a cada chegada) e velocidade.
+- **Congelar a rede**: pausa pacotes e temporizadores (barra de espaço) e lista os pacotes que estão no cabo para inspeção.
+- **Velocidade da animação** ajustável junto da animação (de 0,1x a 4x) e modo **passo a passo** (congela a cada chegada).
 - **Demonstrações guiadas** para cada protocolo e uma lista de **experimentos para a aula**.
-- Tema claro/escuro automático e layout responsivo (funciona no celular).
+- Visual retrô (janelas com bisel e telas de fósforo), tema claro/escuro automático e layout responsivo.
 
 ## Como rodar
 
@@ -63,8 +64,10 @@ src/
 │   ├── common.ts         Endereços, checksum da Internet, cabeçalhos IP/Ethernet
 │   ├── tcp.ts            Máquina de estados TCP completa (didática)
 │   ├── udp.ts            UDP
-│   └── trabalho1.ts      Protocolo do projeto original
+│   ├── customSpec.ts     Formato, validação didática e codificação do protocolo personalizado
+│   └── custom.ts         Comportamento do protocolo personalizado
 ├── ui/                   Interface (HTML/SVG puro, sem framework)
+│   ├── builder.ts        Construtor de protocolo
 │   ├── stage.ts          Animação das pilhas e do cabo
 │   ├── computer.ts       Painel de cada computador
 │   ├── sequence.ts       Diagrama de sequência
@@ -82,12 +85,14 @@ docs/                     Documentação e o código original do Trabalho 1
 Mais detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) e sugestões de uso em sala em
 [`docs/GUIA-DIDATICO.md`](docs/GUIA-DIDATICO.md).
 
-## Projeto base
+## Créditos
 
-Este simulador parte do **Trabalho 1** (2007): um cliente/servidor em C que trocava quadros por um
-*raw socket*, com protocolo próprio de enlace. O código original está preservado em
-[`docs/trabalho1-original/`](docs/trabalho1-original/) e o protocolo foi reimplementado em
-[`src/protocols/trabalho1.ts`](src/protocols/trabalho1.ts).
+- **Fabricio Pombo Koch**: autor do Trabalho 1 original em C (cliente/servidor com *raw socket* e
+  protocolo próprio de enlace), que deu origem a este simulador. O código original está preservado em
+  [`docs/trabalho1-original/`](docs/trabalho1-original/).
+- **Welyngton** e **Rafael Rotelok**: autores deste simulador.
+- **Prof. Luiz Carlos Pessoa Albini**: professor da disciplina **Redes I** do Bacharelado em Ciência da
+  Computação (**BCC**) da **UFPR**.
 
 > Dica para curiosos: o objeto `sim` fica disponível no console do navegador
 > (ex.: `sim.link.loseNext = true`).

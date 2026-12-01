@@ -68,8 +68,8 @@ export class PacketTracker {
       if (e.level === 'state') {
         const st = e.text.split('→').pop()?.trim() ?? e.text;
         this.marks.push({ host: e.host, active: sim.clock.activeTime, text: st, kind: 'state' });
-      } else if (e.text.startsWith('⏱')) {
-        this.marks.push({ host: e.host, active: sim.clock.activeTime, text: '⏱ timeout', kind: 'timeout' });
+      } else if (e.text.startsWith('TIMEOUT')) {
+        this.marks.push({ host: e.host, active: sim.clock.activeTime, text: 'TIMEOUT', kind: 'timeout' });
       }
     });
   }

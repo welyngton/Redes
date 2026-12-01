@@ -2,8 +2,8 @@
 
 ## Antes de começar
 
-- Projete o simulador em tela cheia. Use velocidade **0,5×** ou o modo **Passo a passo** nas primeiras
-  demonstrações; a **barra de espaço** pausa e continua.
+- Projete o simulador em tela cheia. Use a **velocidade da animação** em 0,25x ou o modo **Passo a passo** nas
+  primeiras demonstrações. **Congelar rede** (ou a barra de espaço) para tudo e lista os pacotes no cabo.
 - Passe o mouse sobre qualquer campo do inspetor, variável do protocolo ou selo de estado: há uma
   explicação para cada um.
 - O botão **Demonstração guiada** executa um roteiro pronto para o protocolo selecionado.
@@ -33,7 +33,7 @@
 ## Aula 4 — Confiabilidade (TCP)
 
 1. **Perda de dados:** "Perder próximo pacote" e envie. Acompanhe o temporizador nas variáveis e veja
-   o ↻ (retransmissão) no diagrama. Repita perdendo de novo: o RTO dobra (recuo exponencial).
+   a marca RETX (retransmissão) no diagrama. Repita perdendo de novo: o RTO dobra (recuo exponencial).
 2. **Perda de ACK:** arme a perda logo depois que o segmento de dados chegar. O receptor recebe uma
    cópia — o que ele faz?
 3. **Corrupção:** "Corromper próximo". Quem detecta? Por que o TCP não responde nada?
@@ -43,16 +43,19 @@
 6. **Encerramento:** clique em Encerrar e identifique FIN_WAIT_1, FIN_WAIT_2, CLOSE_WAIT, LAST_ACK e
    TIME_WAIT no diagrama de sequência.
 
-## Aula 5 — Protocolo de enlace próprio (Trabalho 1)
+## Aula 5: projete um protocolo de enlace
 
-1. Selecione **Trabalho 1**. Mostre que as camadas de transporte e rede estão vazias: os quadros vão
-   direto na placa (raw socket).
+1. Selecione **Protocolo personalizado**. O construtor começa com o modelo **Trabalho 1 (original)**.
+   Mostre que as camadas de transporte e rede ficam vazias: os quadros vão direto na placa (raw socket).
 2. Envie `ls` e depois `lls`: um vai pela rede, o outro não.
-3. Use "Corromper próximo": a paridade falha, o receptor responde **NACK** e o quadro é reenviado.
-4. Discuta as limitações: paridade XOR detecta qualquer número ímpar de bits trocados numa mesma
-   posição, mas não todos os erros; sequência de 4 bits; pare-e-espere é lento.
-5. Desafio: o código original (`docs/trabalho1-original/`) não tinha timeout. O que acontece se um
-   quadro se perder? Compare com o TCP.
+3. Use "Corromper próximo": a verificação falha, o receptor responde **NACK** e o quadro é reenviado.
+4. Peça aos alunos que **removam o campo de verificação** e repitam: a mensagem chega errada e ninguém percebe.
+5. Removam o campo **Seq** e percam um ACK: o receptor entrega a mesma parte duas vezes.
+6. Mudem a verificação para **soma de 4 bits** e corrompam vários quadros: alguns erros passam.
+7. Tentem criar formatos inválidos (cabeçalho que não fecha em bytes, campo Tamanho pequeno demais,
+   confirmação sem campo Tipo) e leiam as explicações do construtor.
+8. Discussão: o código original (`docs/trabalho1-original/`) não tinha timeout. O que acontece se um
+   quadro se perder?
 
 ## Exercícios para casa
 

@@ -12,13 +12,13 @@ import { h } from './dom';
 import type { PacketTracker } from './tracker';
 
 /** Tamanho, em bytes, de cada cabeçalho (para a barra de proporções). */
-const HEADER_BYTES: Record<string, number> = { TCP: 20, UDP: 8, IP: 20, ETH: 14, T1: 3 };
+const HEADER_BYTES: Record<string, number> = { TCP: 20, UDP: 8, IP: 20, ETH: 14 };
 
 const STATUS: Record<string, string> = {
-  transit: '🚚 em trânsito',
-  lost: '✖ perdido no caminho',
-  delivered: '✔ entregue',
-  discarded: '🗑 descartado pelo destino',
+  transit: 'em trânsito',
+  lost: 'PERDIDO no caminho',
+  delivered: 'entregue',
+  discarded: 'DESCARTADO pelo destino',
 };
 
 export class Inspector {
@@ -57,23 +57,22 @@ export class Inspector {
         h('strong', {}, `#${p.id} ${p.label}`),
         h('span', { class: `insp-status status-${r.status}` }, STATUS[r.status] + (r.discardReason ? ` (${r.discardReason})` : '')),
       ),
-      h('div', { class: 'insp-route' }, `${from} → ${to}`, p.corrupted ? h('span', { class: 'tag tag-bad' }, '⚡ corrompido') : null, p.retransmission ? h('span', { class: 'tag' }, '↻ retransmissão') : null),
+      h('div', { class: 'insp-route' }, `${from} → ${to}`, p.corrupted ? h('span', { class: 'tag tag-bad' }, 'corrompido') : null, p.retransmission ? h('span', { class: 'tag' }, 'retransmissão') : null),
       h('p', { class: 'insp-expl' }, p.explanation),
       this.sizeBar(p),
       this.nested(p),
       this.tracker.follow
         ? h('p', { class: 'muted small' }, 'Acompanhando o pacote mais recente. Clique em um pacote para fixá-lo.')
-        : h('button', { class: 'btn btn-small', type: 'button', onclick: () => this.tracker.select(null) }, '↺ Voltar a acompanhar o mais recente'),
+        : h('button', { class: 'btn btn-small', type: 'button', onclick: () => this.tracker.select(null) }, 'Voltar a acompanhar o mais recente'),
     );
   }
 
   /** Barra horizontal mostrando quantos bytes cada parte ocupa. */
   private sizeBar(p: Packet): HTMLElement {
     const dataBytes = byteLength(p.payload);
-    const parts = [...p.layers].reverse().map((l) => ({ cls: `hdr-${l.layer}`, label: l.short, bytes: HEADER_BYTES[l.short] ?? 4 }));
+    const parts = [...p.layers].reverse().map((l) => ({ cls: `hdr-${l.layer}`, label: l.short, bytes: l.bytes ?? HEADER_BYTES[l.short] ?? 4 }));
     parts.push({ cls: 'payload', label: 'Dados', bytes: dataBytes });
     if (p.layers.some((l) => l.short === 'ETH')) parts.push({ cls: 'hdr-enlace', label: 'FCS', bytes: 4 });
-    if (p.layers.some((l) => l.short === 'T1')) parts.push({ cls: 'hdr-enlace', label: 'Par.', bytes: 1 });
     const total = parts.reduce((a, b) => a + b.bytes, 0);
     return h(
       'div',

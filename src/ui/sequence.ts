@@ -127,7 +127,7 @@ export class SequenceDiagram {
     const p = r.packet;
     const line = s('line', { class: 'arrow-line', 'marker-end': '' });
     const text = s('text', { class: 'arrow-text' }, p.label);
-    const x = s('text', { class: 'arrow-x' }, '✖');
+    const x = s('text', { class: 'arrow-x' }, 'X');
     const hit = s('line', { class: 'arrow-hit' });
     const g = s('g', { class: `arrow kind-${p.kind} ${p.retransmission ? 'retx' : ''}` }, hit, line, text, x, s('title', {}, p.explanation));
     g.addEventListener('click', () => this.tracker.select(p.id));

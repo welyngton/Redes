@@ -4,7 +4,7 @@
  * O simulador é dividido em três partes independentes:
  *
  * 1. **Núcleo** (`src/core`): relógio virtual, enlace (o "cabo") e barramento de eventos.
- * 2. **Protocolos** (`src/protocols`): TCP, UDP e o protocolo do Trabalho 1.
+ * 2. **Protocolos** (`src/protocols`): TCP, UDP e o protocolo personalizado.
  *    Cada protocolo só conhece o enlace e o relógio — nada de interface gráfica.
  * 3. **Interface** (`src/ui`): desenha os computadores, os pacotes e as explicações,
  *    reagindo aos eventos publicados pelo núcleo e pelos protocolos.
@@ -16,7 +16,7 @@
 export type HostId = 'A' | 'B';
 
 /** Protocolos que o usuário pode escolher. */
-export type ProtocolId = 'tcp' | 'udp' | 't1';
+export type ProtocolId = 'tcp' | 'udp' | 'custom';
 
 /** Retorna o outro computador da conversa. */
 export function otherHost(h: HostId): HostId {
@@ -55,6 +55,8 @@ export interface PacketLayer {
   short: string;
   /** Campos do cabeçalho. */
   fields: HeaderField[];
+  /** Tamanho do cabeçalho em bytes (opcional; usado na barra de proporções do inspetor). */
+  bytes?: number;
 }
 
 /** Classe visual do pacote — define a cor na animação. */

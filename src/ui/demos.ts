@@ -35,7 +35,7 @@ const SCRIPTS: Record<ProtocolId, Step[]> = {
     { when: () => true, delay: 700, run: (s) => s.endpoints.A.sendMessage('Mensagem 3') },
     { delay: 500, run: (s) => s.endpoints.B.sendMessage('Chegaram a 1 e a 3. Cadê a 2?') },
   ],
-  t1: [
+  custom: [
     { run: (s) => s.endpoints.A.sendMessage('ls') },
     { delay: 500, run: (s) => { s.link.corruptNext = true; s.endpoints.A.sendMessage('Olá!'); } },
     { delay: 500, run: (s) => { s.link.loseNext = true; s.endpoints.B.sendMessage('Oi!'); } },
@@ -46,7 +46,7 @@ const SCRIPTS: Record<ProtocolId, Step[]> = {
 export const DEMO_DESCRIPTIONS: Record<ProtocolId, string> = {
   tcp: 'Handshake → mensagem com o 1º segmento perdido (veja o timeout e a retransmissão) → resposta → encerramento com FIN.',
   udp: 'Três datagramas, o 2º se perde. Ninguém percebe nem retransmite: a mensagem 2 some para sempre.',
-  t1: 'Comando remoto "ls" → quadro corrompido (NACK e reenvio) → quadro perdido (reenvio por tempo esgotado).',
+  custom: 'Comando remoto "ls" → quadro corrompido (com verificação: NACK e reenvio) → quadro perdido (com confirmação: reenvio por tempo esgotado). Mude os campos no construtor e repita para comparar.',
 };
 
 export class DemoRunner {

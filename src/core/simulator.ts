@@ -12,7 +12,8 @@ import { Link } from './link';
 import type { Endpoint, HostId, ProtocolId } from './types';
 import { TcpEndpoint, type TcpOptions } from '../protocols/tcp';
 import { UdpEndpoint } from '../protocols/udp';
-import { Trabalho1Endpoint } from '../protocols/trabalho1';
+import { CustomEndpoint } from '../protocols/custom';
+import { PRESETS, type ProtocolSpec } from '../protocols/customSpec';
 
 export class Simulator {
   readonly clock = new Clock();
@@ -20,6 +21,8 @@ export class Simulator {
   readonly link = new Link(this.clock, this.bus);
   /** Opções do TCP, alteradas ao vivo pelos controles da interface. */
   readonly tcpOptions: TcpOptions = { mss: 8, window: 1 };
+  /** Formato do protocolo personalizado em uso (começa com o do Trabalho 1). */
+  customSpec: ProtocolSpec = PRESETS[0].make();
 
   protocol: ProtocolId = 'tcp';
   endpoints!: Record<HostId, Endpoint>;
@@ -45,8 +48,8 @@ export class Simulator {
           return new TcpEndpoint(h, this.clock, this.link, this.bus, this.tcpOptions);
         case 'udp':
           return new UdpEndpoint(h, this.clock, this.link, this.bus);
-        case 't1':
-          return new Trabalho1Endpoint(h, this.clock, this.link, this.bus);
+        case 'custom':
+          return new CustomEndpoint(h, this.clock, this.link, this.bus, this.customSpec);
       }
     };
     this.endpoints = { A: make('A'), B: make('B') };

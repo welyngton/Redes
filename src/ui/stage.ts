@@ -54,11 +54,11 @@ const LAYER_INFO: Record<ProtocolId, Record<Row, [string, string, boolean]>> = {
     enlace: ['Enlace', 'Ethernet · endereços MAC', true],
     fisica: ['Física', 'placa de rede → cabo', true],
   },
-  t1: {
+  custom: {
     aplicacao: ['Aplicação', 'Chat e comandos (ls, cd…)', true],
     transporte: ['Transporte', 'não usado', false],
     rede: ['Rede', 'não usado', false],
-    enlace: ['Enlace', 'Quadro do Trabalho 1', true],
+    enlace: ['Enlace', 'Protocolo personalizado', true],
     fisica: ['Física', 'raw socket · eth0', true],
   },
 };
@@ -168,7 +168,7 @@ export class Stage {
       const tips: Record<ProtocolId, string> = {
         tcp: 'Clique em “Conectar” em um dos computadores para ver o handshake de três vias (SYN → SYN-ACK → ACK). Depois troque mensagens e experimente perder pacotes.',
         udp: 'Digite uma mensagem e envie. Repare: não há conexão nem confirmação. Aumente a perda e veja mensagens sumirem sem ninguém perceber.',
-        t1: 'Protocolo do Trabalho 1: quadros direto na placa de rede, com paridade e ACK/NACK. Envie uma mensagem ou o comando “ls”.',
+        custom: 'Protocolo personalizado: quadros direto na placa de rede, no formato que você montou no construtor. Envie uma mensagem ou o comando “ls”.',
       };
       this.calloutTitle.textContent = 'Como usar';
       this.calloutTitle.className = 'callout-title';
@@ -177,9 +177,9 @@ export class Stage {
     }
     const st: Record<string, string> = {
       transit: 'em trânsito',
-      lost: '✖ perdido no caminho',
-      delivered: '✔ entregue',
-      discarded: '🗑 descartado (erro detectado)',
+      lost: 'PERDIDO no caminho',
+      delivered: 'entregue',
+      discarded: 'DESCARTADO (erro detectado)',
     };
     const from = r.packet.from === 'A' ? 'PC A' : 'PC B';
     const to = r.packet.to === 'A' ? 'PC A' : 'PC B';
@@ -302,8 +302,8 @@ export class Stage {
       parts.push(s('rect', { x, y: -12, width: 10, height: 24, class: 'hdr hdr-enlace trailer' }));
     }
     parts.push(s('rect', { x: -total / 2 - 2, y: -14, width: total + 4, height: 28, rx: 5, class: 'pkt-outline' }));
-    if (p.corrupted) parts.push(s('text', { x: total / 2 + 4, y: -8, class: 'bolt' }, '⚡'));
-    parts.push(s('text', { x: 0, y: 6, class: 'lost-x' }, '✖'));
+    if (p.corrupted) parts.push(s('text', { x: total / 2 + 4, y: -8, class: 'bolt' }, '!'));
+    parts.push(s('text', { x: 0, y: 8, class: 'lost-x' }, 'X'));
     sp.body.replaceChildren(...parts);
   }
 }

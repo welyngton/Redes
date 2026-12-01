@@ -242,7 +242,7 @@ export class TcpEndpoint extends BaseEndpoint implements Endpoint {
           this.rcvNxt = seg.seq + 1;
           this.processAck(seg.ack);
           this.setState('ESTABLISHED');
-          this.system('Conexão estabelecida ✔');
+          this.system('Conexão estabelecida.');
           this.log(
             `recebe o SYN-ACK. Seu SYN foi confirmado (ack=${seg.ack}). Envia o ACK final ` +
               `(ack=${this.rcvNxt}) e passa para ESTABLISHED.`,
@@ -262,7 +262,7 @@ export class TcpEndpoint extends BaseEndpoint implements Endpoint {
         if (seg.flags.ack && seg.ack === this.iss + 1) {
           this.processAck(seg.ack);
           this.setState('ESTABLISHED');
-          this.system('Conexão estabelecida ✔');
+          this.system('Conexão estabelecida.');
           this.log('recebe o ACK final. Handshake concluído: conexão ESTABLISHED.', 'success');
           this.processData(seg);
           this.pump();
@@ -510,7 +510,7 @@ export class TcpEndpoint extends BaseEndpoint implements Endpoint {
       from: this.host,
       to,
       kind,
-      label: (retransmission ? '↻ ' : '') + label,
+      label: (retransmission ? 'RETX ' : '') + label,
       inner,
       payload: seg.data,
       retransmission,
@@ -591,7 +591,7 @@ export class TcpEndpoint extends BaseEndpoint implements Endpoint {
       return {
         kind: 'data',
         label: `DADOS seq=${seg.seq} (${n} B)`,
-        inner: seg.data.replace(/\n/g, '↵'),
+        inner: seg.data.replace(/\n/g, '¶'),
         explanation:
           `${re}Segmento com ${n} bytes de dados, do byte ${seg.seq} ao ${seg.seq + n - 1}. ` +
           `Também confirma o que já recebeu (ack=${seg.ack}).`,
@@ -627,7 +627,7 @@ export class TcpEndpoint extends BaseEndpoint implements Endpoint {
     }
     this.backoff = Math.min(this.backoff * 2, 8);
     this.log(
-      `⏱ tempo esgotado sem ACK para seq=${oldest.seg.seq}. Retransmite o segmento e dobra o tempo de espera ` +
+      `TIMEOUT: tempo esgotado sem ACK para seq=${oldest.seg.seq}. Retransmite o segmento e dobra o tempo de espera ` +
         `(recuo exponencial).`,
       'warning',
     );

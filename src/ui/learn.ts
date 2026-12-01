@@ -27,7 +27,7 @@ const TABS: Tab[] = [
           <tr><td>5</td><td>Aplicação</td><td>mensagem</td><td>—</td><td>HTTP, DNS, SMTP, o chat do simulador</td></tr>
           <tr><td>4</td><td>Transporte</td><td>segmento (TCP) / datagrama (UDP)</td><td>porta</td><td>TCP, UDP</td></tr>
           <tr><td>3</td><td>Rede</td><td>pacote</td><td>endereço IP</td><td>IPv4, IPv6, ICMP</td></tr>
-          <tr><td>2</td><td>Enlace</td><td>quadro</td><td>endereço MAC</td><td>Ethernet, Wi-Fi, o protocolo do Trabalho 1</td></tr>
+          <tr><td>2</td><td>Enlace</td><td>quadro</td><td>endereço MAC</td><td>Ethernet, Wi-Fi, o protocolo personalizado</td></tr>
           <tr><td>1</td><td>Física</td><td>bits</td><td>—</td><td>cabo de par trançado, fibra, rádio</td></tr>
         </tbody>
       </table>
@@ -90,25 +90,31 @@ const TABS: Tab[] = [
       </table>`,
   },
   {
-    id: 't1',
-    title: 'Trabalho 1 (projeto base)',
+    id: 'personalizado',
+    title: 'Protocolo personalizado',
     html: `
-      <p>Este simulador nasceu de um trabalho de faculdade de 2007: um programa em C que trocava mensagens entre dois computadores usando
-      um <strong>raw socket</strong> — os quadros iam direto para a placa de rede, sem IP, sem TCP e sem UDP. Por isso era preciso inventar
-      um protocolo próprio de enlace:</p>
+      <p>No modo <strong>Protocolo personalizado</strong> você inventa o seu próprio protocolo de <strong>camada de enlace</strong>.
+      Os quadros vão direto para a placa de rede (raw socket), sem IP, TCP ou UDP. Cada campo que você coloca no quadro
+      resolve um problema:</p>
+      <table class="tbl">
+        <thead><tr><th>Campo</th><th>Problema que resolve</th><th>Sem ele…</th></tr></thead>
+        <tbody>
+          <tr><td>Marca</td><td>Saber onde começa um quadro</td><td>qualquer lixo da rede vira “quadro”</td></tr>
+          <tr><td>Endereços</td><td>Saber de quem é e para quem é</td><td>todos tratam tudo como seu</td></tr>
+          <tr><td>Tamanho</td><td>Saber se o quadro chegou inteiro</td><td>quadros cortados passam despercebidos</td></tr>
+          <tr><td>Sequência</td><td>Reconhecer quadros repetidos</td><td>dados duplicados quando um ACK se perde</td></tr>
+          <tr><td>Tipo</td><td>Distinguir dados, ACK, NACK, fim e comandos</td><td>sem confirmação e sem fim de mensagem</td></tr>
+          <tr><td>Verificação</td><td>Detectar bits trocados</td><td>mensagens corrompidas chegam como se estivessem certas</td></tr>
+        </tbody>
+      </table>
+      <p>O modelo <strong>Trabalho 1 (original)</strong> reproduz o formato do projeto em C que deu origem a este simulador:</p>
       <pre class="frame">+--------+---------+-------+--------+--------------+----------+
 | Marca  | Tamanho |  Seq  |  Tipo  |    Dados     | Paridade |
 | 8 bits | 8 bits  | 4 bits| 4 bits | 0..255 bytes |  8 bits  |
 +--------+---------+-------+--------+--------------+----------+</pre>
-      <ul>
-        <li><strong>Marca = 99</strong>: identifica o início de um quadro (a placa em modo promíscuo recebe tudo da rede!).</li>
-        <li><strong>Tipo</strong>: 0 NACK, 1 ACK, 2 Dados, 7 Comando, 9 Mostra na tela, D Descritor de arquivo, E Erro, F Fim de transmissão.</li>
-        <li><strong>Paridade</strong>: XOR de todos os bytes. Erro detectado → o receptor responde <strong>NACK</strong> e o remetente reenvia.</li>
-        <li><strong>Pare-e-espere</strong>: um quadro por vez; o próximo só sai depois do ACK.</li>
-        <li>Comandos remotos (<code>ls</code>, <code>cd</code>) e locais (<code>lls</code>, <code>lcd</code> — nada vai pela rede).</li>
-      </ul>
-      <p>O código original está em <code>docs/trabalho1-original/</code> no repositório. Para discutir: o original não tinha temporizador.
-      O que acontece se um quadro se perder? (No simulador foi adicionado um timeout — compare com o TCP.)</p>`,
+      <p>Tipos (4 bits): 0 NACK, 1 ACK, 2 Dados, 7 Comando, 9 Mostra na tela, E Erro, F Fim. Comandos remotos: <code>ls</code>, <code>cd</code>;
+      locais (não vão pela rede): <code>lls</code>, <code>lcd</code>. O código C original está em <code>docs/trabalho1-original/</code>.
+      Uma curiosidade para discutir: o original não tinha temporizador. O que acontece se um quadro se perder?</p>`,
   },
   {
     id: 'experimentos',
@@ -118,16 +124,30 @@ const TABS: Tab[] = [
         <li><strong>Handshake:</strong> no TCP, ative “Passo a passo” e clique em Conectar. Anote os números de sequência e de confirmação
         de cada um dos 3 pacotes. Qual a relação entre eles?</li>
         <li><strong>Perda e retransmissão:</strong> conecte, clique em “Perder próximo pacote” e envie uma mensagem. Observe o temporizador
-        nas variáveis do protocolo e a retransmissão (↻) no diagrama.</li>
+        nas variáveis do protocolo e a retransmissão (RETX) no diagrama.</li>
         <li><strong>Perda do ACK:</strong> agora perca o <em>ACK</em> (clique em “Perder próximo” logo depois que o segmento de dados chegar).
         O receptor recebe os dados duas vezes? O que ele faz com a cópia?</li>
         <li><strong>Janela:</strong> com janela 1 (pare-e-espere) envie a mensagem longa e meça o tempo. Repita com janela 4. Por que é mais rápido?</li>
         <li><strong>Fora de ordem:</strong> janela 4 e variação de atraso alta. Veja segmentos chegarem trocados e o buffer de fora de ordem trabalhando.</li>
         <li><strong>Retransmissão rápida:</strong> janela 4, perca o 1º segmento de uma mensagem longa. Conte os ACKs duplicados.</li>
         <li><strong>UDP sem garantias:</strong> perda de 30% e envie 10 mensagens. Quantas chegaram? O remetente ficou sabendo?</li>
-        <li><strong>Erros de bits:</strong> use “Corromper próximo” no UDP, no TCP e no Trabalho 1. Quem detecta? Quem corrige? Como?</li>
+        <li><strong>Erros de bits:</strong> use “Corromper próximo” no UDP, no TCP e no protocolo personalizado. Quem detecta? Quem corrige? Como?</li>
+        <li><strong>Projete um protocolo:</strong> no construtor, remova o campo de verificação e corrompa um quadro. Depois use uma verificação de 4 bits por soma e tente de novo várias vezes. Algum erro passou?</li>
+        <li><strong>Sem sequência:</strong> remova o campo Seq, envie uma mensagem e perca um ACK. O que aparece na tela do receptor?</li>
         <li><strong>Sobrecarga:</strong> no inspetor, compare o percentual de dados úteis de uma mensagem “Oi” no UDP e no TCP.</li>
       </ol>`,
+  },
+  {
+    id: 'creditos',
+    title: 'Créditos',
+    html: `
+      <p>Simulador criado a partir do <strong>Trabalho 1</strong> da disciplina <strong>Redes I</strong> do curso de
+      <strong>Bacharelado em Ciência da Computação (BCC) da UFPR</strong>.</p>
+      <ul>
+        <li><strong>Fabricio Pombo Koch</strong>, autor do Trabalho 1 original em C (raw socket, protocolo com marca, sequência, tipo e paridade).</li>
+        <li><strong>Welyngton</strong> e <strong>Rafael Rotelok</strong>, autores deste simulador.</li>
+        <li><strong>Prof. Luiz Carlos Pessoa Albini</strong>, professor da disciplina Redes I (BCC/UFPR).</li>
+      </ul>`,
   },
 ];
 
@@ -148,7 +168,7 @@ export function createLearnSection(): HTMLElement {
   return h(
     'section',
     { class: 'card learn', id: 'entenda' },
-    h('h2', { class: 'card-title' }, '📚 Entenda os protocolos'),
+    h('h2', { class: 'card-title' }, 'Entenda os protocolos'),
     h('div', { class: 'learn-tabs', role: 'tablist' }, ...buttons),
     panel,
   );

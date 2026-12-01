@@ -15,7 +15,7 @@ import { h, setText } from './dom';
 const QUICK: Record<ProtocolId, string[]> = {
   tcp: ['Olá!', 'Tudo bem por aí?', 'Esta mensagem é longa e vira vários segmentos TCP.'],
   udp: ['Olá!', 'Mensagem 1', 'Mensagem 2', 'Mensagem 3'],
-  t1: ['ls', 'lls', 'cd /home', 'Olá, PC vizinho!', 'get arquivo'],
+  custom: ['ls', 'lls', 'cd /home', 'Olá, PC vizinho!', 'get arquivo'],
 };
 
 export class ComputerPanel {
@@ -53,8 +53,8 @@ export class ComputerPanel {
       this.send(this.input.value);
     });
 
-    this.connectBtn = h('button', { type: 'button', class: 'btn btn-connect', onclick: () => this.endpoint.connect?.() }, '🔌 Conectar');
-    this.closeBtn = h('button', { type: 'button', class: 'btn btn-close', onclick: () => this.endpoint.close?.() }, '✋ Encerrar');
+    this.connectBtn = h('button', { type: 'button', class: 'btn btn-connect', onclick: () => this.endpoint.connect?.() }, 'Conectar');
+    this.closeBtn = h('button', { type: 'button', class: 'btn btn-close', onclick: () => this.endpoint.close?.() }, 'Encerrar');
     this.connRow = h('div', { class: 'conn-row' }, this.connectBtn, this.closeBtn);
     this.hint = h('div', { class: 'send-hint' });
     this.quick = h('div', { class: 'quick' });
@@ -108,7 +108,7 @@ export class ComputerPanel {
     this.partial = null;
     const p = this.sim.protocol;
     this.connRow.hidden = p !== 'tcp';
-    this.input.placeholder = p === 't1' ? 'Mensagem ou comando (ls, cd, lls)…' : 'Digite uma mensagem…';
+    this.input.placeholder = p === 'custom' ? 'Mensagem ou comando (ls, cd, lls)…' : 'Digite uma mensagem…';
     this.quick.replaceChildren(
       ...QUICK[p].map((q) => h('button', { type: 'button', class: 'chip', onclick: () => this.send(q) }, q)),
     );
@@ -120,7 +120,7 @@ export class ComputerPanel {
   private welcome(p: ProtocolId): string {
     if (p === 'tcp') return 'TCP pronto. Aguardando conexões (LISTEN).';
     if (p === 'udp') return 'UDP pronto. Pode enviar quando quiser.';
-    return 'Trabalho 1: raw socket aberto em eth0 (modo promíscuo).';
+    return `Protocolo personalizado "${this.sim.customSpec.name}": raw socket aberto em eth0 (modo promíscuo).`;
   }
 
   private send(text: string): void {
